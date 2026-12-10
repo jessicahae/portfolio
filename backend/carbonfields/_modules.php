@@ -21,11 +21,34 @@ Container::make('post_meta', 'Module')
                     ->set_layout('tabbed-horizontal'),
                 Field::make('image', 'logo', 'Logo')->set_required(),
             ])
-
-            // todo: add new modules here
+            // -> filter_projects
+            ->add_fields('filter_projects', 'Filter Projekte', [
+                Field::make('association', 'selection', 'Auswahl der Projektkategorien')
+                    ->set_types([
+                        [
+                            'type' => 'term',
+                            'taxonomy' => 'project_category',
+                        ]
+                    ])
+                ])
+            ->add_fields('about_intro', 'Über mich (Intro)', [
+                Field::make('textarea', 'headline', 'Grosse Überschrift')
+                    ->set_rows(3),
+                Field::make('image', 'image', 'Bild'),
+                Field::make('textarea', 'description', 'Kleiner Text (rechts)'),
+                Field::make('association', 'contact_page', 'Kontaktseite verlinken (optional)')
+                    ->set_types([
+                        [
+                            'type' => 'post',
+                            'post_type' => 'page',
+                        ]
+                    ])
+                    ->set_max(1) // Nur eine Seite auswählbar
+            ])    
             // -> SETTINGS
             ->set_layout('tabbed-vertical')
     ]);
+
 
 // -> Funktion, um die Module und die entsprechenden Templates auf der Seite zu laden
 function render_modules (): void {
@@ -45,7 +68,26 @@ function render_modules (): void {
                 foreach ($module['hero_carousel'] as $key => $slide) {
                 $module['hero_carousel'][$key]['carousel_image'] = get_media_by_id($slide['carousel_image']);
             }
-                break;      
+                break;   
+
+            case 'filter_projects':
+                if (!empty($module['selection'])) {
+                    $formatted_categories = [];
+                    foreach ($module['selection'] as $item) {
+                        // $item['id'] ist die Term-ID aus dem Association-Feld
+                        $category_data = get_project_category_data($item['id']);
+                        if ($category_data) {
+                            $formatted_categories[] = $category_data;
+                        }
+                    }
+                    // Wir überschreiben das rohe Array mit unseren sauberen, vollständigen Daten
+                    $module['selection'] = $formatted_categories;
+                }
+                break; 
+            
+                case 'about_intro':
+                $module = get_about_intro_data($module);
+                break;
         }
         // -> Laden des Templates basierend auf dem Modultyp und weitergeben der Daten
         get_template_part(
