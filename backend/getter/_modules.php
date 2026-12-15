@@ -56,3 +56,43 @@ function get_about_intro_data(array $module): array {
     
     return $module;
 }
+
+function get_work_grid_data(array $module): array {
+    $projects = get_posts([
+        'post_type'      => 'project',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+    ]);
+
+    $items = [];
+
+    foreach ($projects as $project) {
+        $image_id = carbon_get_post_meta($project->ID, 'image');
+        if (!$image_id) {
+            continue;
+        }
+
+        $image = get_media_by_id($image_id);
+        if (!$image) {
+            continue;
+        }
+
+        $terms = get_the_terms($project->ID, 'project_category');
+        $categories = (!empty($terms) && !is_wp_error($terms))
+            ? implode(', ', wp_list_pluck($terms, 'name'))
+            : '';
+
+        $items[] = [
+            'title'      => $project->post_title,
+            'url'        => get_permalink($project->ID),
+            'image'      => $image,
+            'categories' => $categories,
+        ];
+    }
+
+    $module['items'] = $items;
+
+    return $module;
+}

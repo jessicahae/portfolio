@@ -4,11 +4,11 @@ $logo = get_globals_logo();
 $socials = get_globals_socials();
 
 $is_home = is_front_page();
-$theme_class = $is_home ? 'theme-dark' : 'theme-white';
+$footer_theme = is_front_page() ? 'theme-dark' : 'theme-white';
 
 ?>
 
-<footer data-layout="footer" class="<?= $theme_class ?>">
+<footer data-layout="footer" class="<?= $footer_theme ?>">
    <div class="footer-top">
         <!-- Linke Spalte -->
         <div class="footer-column footer-left">

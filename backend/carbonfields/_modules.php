@@ -45,6 +45,12 @@ Container::make('post_meta', 'Module')
                     ])
                     ->set_max(1) // Nur eine Seite auswählbar
             ])    
+
+            ->add_fields('work_grid', 'Work Grid (Projekte)', [
+                Field::make('checkbox', 'shuffle_images', 'Bilder bei jedem Laden zufällig mischen')
+                    ->set_default_value(true),
+            ])
+
             // -> SETTINGS
             ->set_layout('tabbed-vertical')
     ]);
